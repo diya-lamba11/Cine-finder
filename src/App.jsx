@@ -18,7 +18,11 @@ const App = () => {
     }
     setError("loading...");
     try {
-      const url = `https://www.omdbapi.com/?apikey=${import.meta.env.VITE_MOVIES_API_KEY}&s=${title}&page=${page}${year ? `&y=${year}` : ""}${type ? `&type=${type}` : ""}`;
+      const url = `https://www.omdbapi.com/?apikey=${
+        import.meta.env.VITE_MOVIES_API_KEY
+      }&s=${title}&page=${page}${year ? `&y=${year}` : ""}${
+        type ? `&type=${type}` : ""
+      }`;
       const res = await fetch(url);
       const data = await res.json();
       if (data.Response === "False") {
@@ -53,10 +57,12 @@ const App = () => {
 
   const fetchDetails = async (id) => {
     try {
-      const detailsRes = await fetch(`https://www.omdbapi.com/?apikey=${import.meta.env.VITE_MOVIES_API_KEY}&i=${id}&plot=full`);
+      const detailsRes = await fetch(
+        `https://www.omdbapi.com/?apikey=${import.meta.env.VITE_MOVIES_API_KEY}&i=${id}&plot=full`
+      );
       const details = await detailsRes.json();
       setModal(details);
-      fetchTrailer(details.Title); // ✅ Fetch trailer after modal opens
+      fetchTrailer(details.Title);
     } catch {
       setError("Failed to fetch details");
     }
@@ -64,7 +70,11 @@ const App = () => {
 
   return (
     <div className="bg-gradient-to-r from-yellow-100 to-yellow-400 min-h-screen font-sans p-4">
-      <h1 className="text-center text-5xl font-extrabold text-yellow-800 tracking-widest mb-10 drop-shadow-[0_3px_4px_rgba(0,0,0,0.3)]">Cine Finder 🎬</h1>
+      <h1 className="text-center text-5xl font-extrabold text-yellow-800 tracking-widest mb-10 drop-shadow-[0_3px_4px_rgba(0,0,0,0.3)]">
+        Cine Finder 🎬
+      </h1>
+
+      {/* Search Section */}
       <div className="flex flex-col items-center justify-center gap-10 mb-6 sm:flex-row">
         <input
           type="text"
@@ -98,6 +108,7 @@ const App = () => {
         </button>
       </div>
 
+      {/* Loader or Error */}
       {error === "loading..." ? (
         <div className="flex justify-center items-center mt-6">
           <div className="w-12 h-12 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -106,21 +117,34 @@ const App = () => {
         error && <p className="text-center font-bold text-red-500 mb-4 text-xl">{error}</p>
       )}
 
+      {/* Movie List */}
       <div id="results" className="grid grid-cols-[repeat(auto-fill,_minmax(180px,_1fr))] gap-4 p-5">
         {movies.length > 0 &&
           movies.map((movie) => (
-            <div key={movie.imdbID} onClick={() => fetchDetails(movie.imdbID)}>
+            <div
+              key={movie.imdbID}
+              onClick={() => fetchDetails(movie.imdbID)}
+              className="relative group cursor-pointer overflow-hidden rounded-xl shadow-md transition-transform duration-300 hover:scale-105"
+            >
               <img
                 src={movie.Poster === "N/A" ? "https://via.placeholder.com/150" : movie.Poster}
                 alt={movie.Title}
-                className="mx-auto mb-2 h-70 w-100"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
-              <h3 className="font-bold text-center">{movie.Title}</h3>
-              <p className="text-center">{movie.Year}</p>
+
+              {/* Hover overlay with animation */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent 
+                              opacity-0 group-hover:opacity-100 flex flex-col justify-end items-center 
+                              text-white text-center transition-all duration-500 ease-in-out transform 
+                              translate-y-10 group-hover:translate-y-0 p-3">
+                <h3 className="text-lg font-bold">{movie.Title}</h3>
+                <p className="text-sm">{movie.Year}</p>
+              </div>
             </div>
           ))}
       </div>
 
+      {/* Load More */}
       {movies.length > 0 && movies.length < total && (
         <div className="flex justify-center mt-6">
           <button
@@ -135,24 +159,30 @@ const App = () => {
         </div>
       )}
 
+      {/* Modal */}
       {modal && (
-        <div className="fixed inset-0 bg-gradient-to-br from-yellow-100/60 to-amber-300/40 backdrop-blur-sm flex justify-center items-center z-50">
-          <div className="bg-gradient-to-br from-pink-200 via-orange-200 to-amber-100 text-amber-900 text-center rounded-2xl max-w-lg w-11/12 max-h-[90vh] p-6 overflow-auto shadow-[0_0_25px_rgba(255,105,0,0.4)] relative">
+        <div
+          className="fixed inset-0 bg-gradient-to-br from-yellow-100/60 to-amber-300/40 backdrop-blur-sm flex justify-center items-center z-50"
+          onClick={() => {
+            setModal(null);
+            setTrailer(null);
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-gradient-to-br from-pink-200 via-orange-200 to-amber-100 text-amber-900 text-center rounded-2xl max-w-lg w-11/12 max-h-[90vh] p-6 overflow-auto shadow-[0_0_25px_rgba(255,105,0,0.4)] relative"
+          >
             <span
               onClick={() => {
                 setModal(null);
-                setTrailer(null); // ✅ Reset trailer
+                setTrailer(null);
               }}
               className="absolute top-3 right-4 text-3xl font-bold text-yellow-900 cursor-pointer hover:text-red-700"
             >
               &times;
             </span>
+
             <h2 className="text-2xl font-bold mb-4 mt-2">{modal.Title}</h2>
-            {/* <img
-              src={modal.Poster === "N/A" ? "https://via.placeholder.com/200" : modal.Poster}
-              alt={modal.Title}
-              className="mx-auto mb-4"
-            /> */}
 
             {trailer ? (
               <iframe
