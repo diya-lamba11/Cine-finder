@@ -26,6 +26,8 @@ const App = () => {
       const res = await fetch(url);
       const data = await res.json();
       if (data.Response === "False") {
+        setMovies([]);
+        setTotal(0);
         setError(data.Error);
         return;
       }
@@ -84,7 +86,7 @@ const App = () => {
           className="border border-gray-700 bg-[#2b2b2b] text-white rounded-xl px-6 py-3 font-semibold shadow-lg focus:outline-none focus:ring-4 focus:ring-red-600 transition-all duration-300 w-64 placeholder:text-gray-400"
         />
         <input
-          type="number"
+      
           placeholder="📅 Year (optional)"
           value={year}
           onChange={(e) => setYear(e.target.value)}
